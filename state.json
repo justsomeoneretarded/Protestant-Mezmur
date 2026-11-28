@@ -2,8 +2,8 @@
   "version": 1,
   "channels": {
     "4335601101": {
-      "last_message_id": 128,
-      "run_id": "46175006862"
+      "last_message_id": 129,
+      "run_id": "46190781930"
     }
   },
   "used_backgrounds": [
@@ -144,7 +144,8 @@
     "commons-img:29515451",
     "commons-img:538577",
     "commons-img:112350835",
-    "commons-img:60192449"
+    "commons-img:60192449",
+    "commons-img:62162799"
   ],
   "lyrics_channels": [
     "SongLegetaLyrics",
