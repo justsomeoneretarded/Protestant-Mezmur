@@ -2689,7 +2689,7 @@
       "completed_at": "2026-11-28T21:43:34+00:00"
     },
     "UCNSSLKyhXrG50l694M48zTQ:4335601101:130": {
-      "status": "queued",
+      "status": "uploading",
       "message_id": 130,
       "telegram_channel_id": "4335601101",
       "youtube_channel_id": "UCNSSLKyhXrG50l694M48zTQ",
@@ -2697,7 +2697,20 @@
       "held_for_review": false,
       "batch_id": "46205636682",
       "queued_at": "2026-11-29T00:43:58+00:00",
-      "publish_at": "2026-12-01T03:00:00Z"
+      "publish_at": "2026-12-01T03:00:00Z",
+      "video_sha256": "b628e9a5d7b746d01c9beced18a0af4709b0db82afa4110f9e4bdd924e9fab5a",
+      "source_marker": "mezmur-source-94861d1b5ca931dd309d3004",
+      "run_id": "46205636682",
+      "created_at": "2026-11-29T00:44:01+00:00",
+      "review_warnings": true,
+      "thumbnail_done": false,
+      "metadata_adjusted": [],
+      "caption_file": "subtitle.srt",
+      "caption_sha256": "0a57c0fbe70076a91f83e04d45159789f5364ab7b2dfb7bc67d4214d8ea06d83",
+      "caption_language": "am",
+      "caption_name": "Amharic lyrics (Rehoboth Mezmur)",
+      "caption_status": "pending",
+      "initial_privacy": "unlisted"
     }
   },
   "telegram_peers": {
