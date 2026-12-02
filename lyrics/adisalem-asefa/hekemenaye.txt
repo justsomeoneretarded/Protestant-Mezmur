@@ -1,6 +1,6 @@
 ---
-title_am: አዲስአ
-title_latin: Adisa
+title_am: ሕክምናዬ
+title_latin: Hekemenaye
 artist_am: አዲስዓለም አሰፋ
 artist_latin: Addisalem Assefa
 source: web:mezmuroch.com https://mezmuroch.com/lyrics/addisalem-assefa/hekemenaye
