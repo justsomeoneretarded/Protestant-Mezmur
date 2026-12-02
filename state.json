@@ -2801,7 +2801,19 @@
       "initial_privacy": "unlisted",
       "video_id": "2eldiZyTWKk",
       "url": "https://youtu.be/2eldiZyTWKk",
-      "thumbnail_file": "thumbnail-d.jpg"
+      "thumbnail_file": "thumbnail-d.jpg",
+      "playlist_id": "PLH-pGXm4uCY8",
+      "playlist_title": "Amlko Mezmurs",
+      "playlist_item_id": "UExILXBHWG00dUNZOC5ERkUyQTM0MzEwQjZCMTY5",
+      "playlist_url": "https://www.youtube.com/playlist?list=PLH-pGXm4uCY8",
+      "end_screen": {
+        "status": "manual_required",
+        "elements": [
+          "best_for_viewer",
+          "most_recent_upload"
+        ],
+        "studio_url": "https://studio.youtube.com/video/2eldiZyTWKk/editor"
+      }
     },
     "UCNSSLKyhXrG50l694M48zTQ:4335601101:134:previous:aD5ptVqxdkQ": {
       "status": "complete",
