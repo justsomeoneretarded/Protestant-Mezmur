@@ -2,8 +2,8 @@
   "version": 1,
   "channels": {
     "4335601101": {
-      "last_message_id": 137,
-      "run_id": "46311269678"
+      "last_message_id": 138,
+      "run_id": "46937920315"
     }
   },
   "used_backgrounds": [
@@ -145,13 +145,15 @@
     "commons-img:538577",
     "commons-img:112350835",
     "commons-img:60192449",
-    "commons-img:62162799"
+    "commons-img:62162799",
+    "commons-img:146258095"
   ],
   "lyrics_channels": [
     "SongLegetaLyrics",
     "mezmurlyricsbb",
     "bestprotestant_songs",
-    "MezmurLyrics0"
+    "MezmurLyrics0",
+    "mezmur1"
   ],
   "youtube_uploads": {
     "UCNSSLKyhXrG50l694M48zTQ:4335601101:30": {
