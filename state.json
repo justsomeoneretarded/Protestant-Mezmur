@@ -2863,7 +2863,7 @@
       "completed_at": "2026-11-29T12:42:12+00:00"
     },
     "UCNSSLKyhXrG50l694M48zTQ:4335601101:138": {
-      "status": "uploading",
+      "status": "uploaded",
       "message_id": 138,
       "telegram_channel_id": "4335601101",
       "youtube_channel_id": "UCNSSLKyhXrG50l694M48zTQ",
@@ -2884,7 +2884,9 @@
       "caption_language": "am",
       "caption_name": "Amharic lyrics (Rehoboth Mezmur)",
       "caption_status": "pending",
-      "initial_privacy": "unlisted"
+      "initial_privacy": "unlisted",
+      "video_id": "CmaISCkln0U",
+      "url": "https://youtu.be/CmaISCkln0U"
     }
   },
   "telegram_peers": {
