@@ -202,3 +202,11 @@ def test_web_candidates_keep_their_own_page_identity(monkeypatch):
                                      log=lambda *a, **k: None)
     assert len(got) == 1 and got[0]["metadata"]["title_am"] == "ሕክምናዬ"
     assert got[0]["title"] == "Adisa wrong snippet"
+
+
+def test_ethiopic_catalogue_url_uses_the_correct_script_fields():
+    got = lyrics_sources.catalogue_metadata(
+        "https://mezmuroch.com/lyrics/አዲስዓለም-አሰፋ/ሕክምናዬ")
+    assert got["title_am"] == "ሕክምናዬ" and got["title_latin_auto"]
+    assert not lyrics_sources.has_ethiopic(got["title_latin"])
+    assert got["artist_latin"] == "Addisalem Assefa"

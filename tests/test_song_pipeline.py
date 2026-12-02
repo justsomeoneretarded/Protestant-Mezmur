@@ -330,5 +330,5 @@ def test_a_rejected_lyric_candidate_cannot_change_the_output_title(clean_pipelin
     result = song.produce(calls["input"], calls["output"], calls["work"])
     assert result["mode"] == "skipped"
     title = (calls["output"] / "title.txt").read_text()
-    assert "Original" in title and "Hekemenaye" not in title
+    assert "original" in title.casefold() and "hekemenaye" not in title.casefold()
     assert "render" not in calls["events"]

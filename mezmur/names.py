@@ -318,7 +318,6 @@ def learn_from_titles(record, titles):
     return record
 
 
-
 def learn_from_lyrics(record, candidate, protected=None):
     """Use metadata only from the lyric candidate already accepted against this recording.
 

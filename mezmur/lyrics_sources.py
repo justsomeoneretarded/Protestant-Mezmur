@@ -38,7 +38,6 @@ def _candidate(source, url, stanzas, title="", trusted=False, extra=None):
             "text": stanzas_text(stanzas), **(extra or {})}
 
 
-
 def catalogue_metadata(url, html=""):
     """Read a catalogue song identity, separately from search-result snippets and lyric text."""
     from .names import finalize, pieces, similar
@@ -54,7 +53,8 @@ def catalogue_metadata(url, html=""):
     artist, title = parts[1:]
     if not artist.strip() or not title.strip():
         return {}
-    metadata = {"artist_latin": artist, "title_latin": title}
+    metadata = {"artist_am" if has_ethiopic(artist) else "artist_latin": artist,
+                "title_am" if has_ethiopic(title) else "title_latin": title}
     heading = re.search(r"<h1\b[^>]*>(.*?)</h1\s*>", html, re.I | re.S)
     if heading:
         # Only the song heading can supply the script title; navigation/related songs cannot.
