@@ -1,0 +1,6 @@
+---
+title_am: ሕክምናዬ
+title_latin: Hekemenaye
+artist_am: አዲስዓለም አሰፋ
+artist_latin: Addisalem Assefa
+---
