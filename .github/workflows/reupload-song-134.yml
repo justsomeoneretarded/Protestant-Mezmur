@@ -114,6 +114,34 @@ jobs:
           os.execv(sys.executable, [sys.executable, "-m", "mezmur.upload",
                                    "--root", "corrected-song", "--visibility", "public", "--thumbnail", "d"])
           PY
+      - name: Verify the corrected YouTube title
+        env:
+          YOUTUBE_OAUTH_JSON: ${{ secrets.YOUTUBE_OAUTH_JSON }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from mezmur.common import required
+          from mezmur.state import Store
+          from mezmur.upload import UploadError, _video, safe_error, verify_channel, youtube_client
+          try:
+              channel = required("YOUTUBE_CHANNEL_ID")
+              record = Store().load()["state"]["youtube_uploads"][f"{channel}:4335601101:134"]
+              if (record.get("status") != "complete" or record.get("video_id") == "aD5ptVqxdkQ"
+                      or record.get("reupload_request_id") != os.environ["GITHUB_RUN_ID"]):
+                  raise UploadError("The corrected reupload did not complete with a new video ID")
+              service = youtube_client()
+              verify_channel(service, channel)
+              video = _video(service, record["video_id"], channel, "", require_marker=False)
+              title = video.get("snippet", {}).get("title", "")
+              if "ሕክምናዬ" not in title:
+                  raise UploadError("The new YouTube title does not contain the corrected song name")
+              print("Verified corrected YouTube title: " + title, flush=True)
+              print("Corrected video: " + record["url"], flush=True)
+          except Exception as error:
+              print("::error::" + safe_error(error), flush=True)
+              raise SystemExit(1) from None
+          PY
       - name: Keep the new upload receipt
         if: always()
         uses: actions/upload-artifact@v4
