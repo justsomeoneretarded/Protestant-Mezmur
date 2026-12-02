@@ -25,6 +25,8 @@ def test_library_finds_song_by_title_and_singer(tmp_path):
                                      "ዛሬም እየሱስ ይሰራል\nአምላኬማ አባቴማ\n", encoding="utf-8")
     got = from_library({"title_am": "ኤልሻዳይ", "artist_latin": "Yishak Sedik"}, "", tmp_path / "lyrics")
     assert got and got[0]["stanzas"][0]["repeats"][0] == 3
+    assert got[0]["metadata"]["title_am"] == "ኤልሻዳይ"
+    assert got[0]["metadata"]["artist_latin"] == "Yishak Sedik"
 
 
 def test_public_telegram_and_caption_parsers(monkeypatch):
@@ -158,3 +160,45 @@ def test_structured_lyrics_apis_and_direct_site_lookups_use_clean_identity(monke
     assert requests and any("Aster_Abebe" in url for url, _ in requests)
     assert any(kwargs.get("params") == {"q": "Selam"} for _, kwargs in requests)
     assert not any("unknown" in str(item).lower() or "Yedest" in str(item) for item in requests)
+
+
+def test_catalogue_identity_uses_the_song_heading_and_url_not_search_snippets():
+    markup = '<title>Adisa wrong search label</title><h1><span>ሕክምናዬ</span></h1><h2>ሌላ መዝሙር</h2>'
+    got = lyrics_sources.catalogue_metadata(
+        "https://mezmuroch.com/lyrics/addisalem-assefa/hekemenaye", markup)
+    assert got["title_am"] == "ሕክምናዬ" and got["title_latin"] == "Hekemenaye"
+    assert got["artist_latin"] == "Addisalem Assefa"
+
+
+@pytest.mark.parametrize("url", [
+    "https://unknown.example/lyrics/addisalem-assefa/hekemenaye",
+    "https://mezmuroch.com.example/lyrics/addisalem-assefa/hekemenaye",
+    "http://mezmuroch.com/lyrics/addisalem-assefa/hekemenaye",
+    "https://mezmuroch.com/artists/addisalem-assefa",
+    "https://mezmuroch.com/search?q=hekemenaye",
+])
+def test_unstructured_or_unrecognized_pages_cannot_supply_catalogue_identity(url):
+    assert lyrics_sources.catalogue_metadata(url, "<h1>ሕክምናዬ</h1>") == {}
+
+
+def test_unrelated_heading_is_not_paired_with_a_different_catalogue_song():
+    got = lyrics_sources.catalogue_metadata(
+        "https://mezmuroch.com/lyrics/addisalem-assefa/hekemenaye", "<h1>ሲወድ ጌታ</h1>")
+    assert not got.get("title_am") and got["title_latin"] == "Hekemenaye"
+
+
+def test_web_candidates_keep_their_own_page_identity(monkeypatch):
+    url = "https://mezmuroch.com/lyrics/addisalem-assefa/hekemenaye"
+    class Page:
+        status_code, encoding = 200, "utf-8"
+        headers = {"content-type": "text/html"}
+        text = "<h1>ሕክምናዬ</h1>"
+    monkeypatch.setattr(web, "search", lambda *a, **k: [
+        {"url": url, "title": "Adisa wrong snippet", "snippet": ""}])
+    monkeypatch.setattr(web, "get", lambda *a, **k: Page())
+    monkeypatch.setattr(lyrics_sources, "_page_candidates",
+                        lambda *a: [[{"lines": ["ሃሌሉያ", "አሜን"], "chorus": False}]])
+    got, _ = lyrics_sources.from_web({"title_latin": "Adisa", "artist_latin": "Addisalem Assefa"},
+                                     log=lambda *a, **k: None)
+    assert len(got) == 1 and got[0]["metadata"]["title_am"] == "ሕክምናዬ"
+    assert got[0]["title"] == "Adisa wrong snippet"
