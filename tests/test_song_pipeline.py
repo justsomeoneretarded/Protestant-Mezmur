@@ -61,7 +61,6 @@ def clean_pipeline(monkeypatch, tmp_path):
 
     def renderer(width, height, fps, seconds, feats, sources, cues, meta, **kwargs):
         calls["video_cues"], calls["video_duration"] = copy.deepcopy(cues), seconds
-        calls["video_meta"] = copy.deepcopy(meta)
         return SimpleNamespace(outro_start=seconds - 1)
 
     def render_video(renderer, track, *args, **kwargs):
@@ -70,7 +69,6 @@ def clean_pipeline(monkeypatch, tmp_path):
 
     def kit(out, meta, stanzas, cues, seconds, *args):
         calls["kit_cues"], calls["kit_duration"] = copy.deepcopy(cues), seconds
-        calls["kit_meta"] = copy.deepcopy(meta)
 
     monkeypatch.delenv("MEZMUR_DEBUG", raising=False)
     monkeypatch.setattr(audio, "tags", lambda _: {})
@@ -100,11 +98,7 @@ def clean_pipeline(monkeypatch, tmp_path):
     monkeypatch.setattr(song.backgrounds, "fallback_scene", lambda *a, **k: (None, None))
     monkeypatch.setattr(song.backgrounds, "brightness", lambda _: 100)
     monkeypatch.setattr(song, "write_ass", write_ass)
-    def thumbnail(meta, **kwargs):
-        calls.setdefault("thumbnail_meta", []).append(copy.deepcopy(meta))
-        return np.zeros((10, 10, 3), dtype=np.uint8)
-
-    monkeypatch.setattr(song.thumbnail, "compose", thumbnail)
+    monkeypatch.setattr(song.thumbnail, "compose", lambda *a, **k: np.zeros((10, 10, 3), dtype=np.uint8))
     monkeypatch.setattr(song.thumbnail, "save", lambda *a: None)
     def features(path, **kwargs):
         calls["features_source"] = path
@@ -296,39 +290,3 @@ def test_accepted_lyrics_render_when_real_lrclib_crosscheck_has_no_matching_line
     assert calls["video_cues"][0]["start"] == 0.5
     assert calls["features_source"] == calls["source"]
     assert (calls["output"] / "subtitle.srt").is_file()
-
-
-def test_song_134_title_is_corrected_after_acceptance_and_reaches_every_output(clean_pipeline):
-    calls = clean_pipeline
-    calls["record"] = {"title_am": "አዲስአ", "title_latin": "Adisa",
-                       "artist_latin": "Addisalem Assefa", "artist_am": "አዲስዓለም አሰፋ"}
-    calls["candidates"][0].update(
-        source="web:mezmuroch.com", url="https://mezmuroch.com/lyrics/addisalem-assefa/hekemenaye",
-        metadata={"title_am": "ሕክምናዬ", "title_latin": "Hekemenaye",
-                  "artist_latin": "Addisalem Assefa", "artist_am": "አዲስዓለም አሰፋ"})
-    calls["report"].update(matched_share=0.817, gain_per_vocal_frame=0.2356)
-    result = song.produce(calls["input"], calls["output"], calls["work"])
-    assert result["mode"] == "lyrics-aligned"
-    for meta in [calls["video_meta"], calls["kit_meta"], *calls["thumbnail_meta"]]:
-        assert meta["title_am"] == "ሕክምናዬ" and meta["title_latin"] == "Hekemenaye"
-    saved = json.loads((calls["output"] / "metadata.json").read_text())
-    assert saved["names"]["title_am"] == "ሕክምናዬ"
-    assert saved["names"]["learned"]["title"]["previous"]["title_latin"] == "Adisa"
-    assert "title_am: ሕክምናዬ" in (calls["output"] / "learned" / "lyrics.txt").read_text()
-    assert calls["video_duration"] == 4 and calls["video_cues"][0]["start"] == 0.5
-
-
-def test_a_rejected_lyric_candidate_cannot_change_the_output_title(clean_pipeline):
-    calls = clean_pipeline
-    calls["record"] = {"title_latin": "Original", "artist_latin": "Addisalem Assefa"}
-    calls["candidates"][0].update(source="web:mezmuroch.com",
-        url="https://mezmuroch.com/lyrics/addisalem-assefa/hekemenaye",
-        metadata={"title_am": "ሕክምናዬ", "title_latin": "Hekemenaye",
-                  "artist_latin": "Addisalem Assefa"})
-    calls["report"].update(matched_share=0.01, gain_per_vocal_frame=0.001)
-    calls["similarity"] = 0.01
-    result = song.produce(calls["input"], calls["output"], calls["work"])
-    assert result["mode"] == "skipped"
-    title = (calls["output"] / "title.txt").read_text()
-    assert "original" in title.casefold() and "hekemenaye" not in title.casefold()
-    assert "render" not in calls["events"]

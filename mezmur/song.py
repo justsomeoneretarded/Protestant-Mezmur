@@ -350,11 +350,6 @@ def produce(inp, out, work, separator=None, height=1080, fps=30, preset="medium"
     review = {"needs_review": False, "reasons": []}
     if best:
         _, chosen, aligned, align_report, lines = best
-        previous_title = record.get("title_am") or record.get("title_latin", "")
-        record = names.learn_from_lyrics(record, chosen, protected=overrides)
-        corrected_title = record.get("title_am") or record.get("title_latin", "")
-        if corrected_title != previous_title:
-            notice(mid, f"Title corrected from accepted lyrics: {previous_title} → {corrected_title}")
         stanzas = chosen["stanzas"]
         flat = [word for line in lines for word in line]
         aligned, filled = complete_with_lyrics(aligned, lines, energy, frame_s, duration, logp=logp,
