@@ -38,33 +38,6 @@ def _candidate(source, url, stanzas, title="", trusted=False, extra=None):
             "text": stanzas_text(stanzas), **(extra or {})}
 
 
-def catalogue_metadata(url, html=""):
-    """Read a catalogue song identity, separately from search-result snippets and lyric text."""
-    from .names import finalize, pieces, similar
-
-    parsed = urlsplit(url)
-    domain = (parsed.hostname or "").lower().removeprefix("www.")
-    recognized = parsed.scheme == "https" and any(
-        rank >= 2 and (domain == name or domain.endswith("." + name))
-        for name, rank in LYRICS_DOMAINS.items())
-    parts = [unquote(p).replace("-", " ").replace("_", " ") for p in parsed.path.split("/") if p]
-    if not recognized or len(parts) != 3 or parts[0] != "lyrics":
-        return {}
-    artist, title = parts[1:]
-    if not artist.strip() or not title.strip():
-        return {}
-    metadata = {"artist_am" if has_ethiopic(artist) else "artist_latin": artist,
-                "title_am" if has_ethiopic(title) else "title_latin": title}
-    heading = re.search(r"<h1\b[^>]*>(.*?)</h1\s*>", html, re.I | re.S)
-    if heading:
-        # Only the song heading can supply the script title; navigation/related songs cannot.
-        for part in pieces(html_to_text(heading.group(1))):
-            if has_ethiopic(part) and similar(part, title) >= 0.55:
-                metadata["title_am"] = part
-                break
-    return finalize(metadata)
-
-
 def from_telegram(data):
     out = []
     for item in (data or {}).get("texts", []):
@@ -93,11 +66,7 @@ def from_lrclib(record, duration, log=print):
             if stanzas:
                 out.append(_candidate("lrclib", f"https://lrclib.net/api/get/{item.get('id')}", stanzas,
                                       title=f"{item.get('trackName')} — {item.get('artistName')}",
-                                      extra={"synced": item.get("syncedLyrics"), "lrclib_duration": item.get("duration"),
-                                             "metadata": {"title_am" if has_ethiopic(item.get("trackName") or "") else "title_latin":
-                                                          item.get("trackName") or "",
-                                                          "artist_am" if has_ethiopic(item.get("artistName") or "") else "artist_latin":
-                                                          item.get("artistName") or ""}}))
+                                      extra={"synced": item.get("syncedLyrics"), "lrclib_duration": item.get("duration")}))
     log(f"  lrclib: {len(out)} candidate(s)", flush=True)
     return out
 
@@ -225,8 +194,7 @@ def from_web(record, log=print, max_pages=10):
             continue
         page.encoding = page.encoding if page.encoding and page.encoding.lower() != "iso-8859-1" else "utf-8"
         for stanzas in _page_candidates(r["url"], page.text, record):
-            out.append(_candidate(f"web:{web.domain(r['url'])}", r["url"], stanzas, title=r["title"],
-                                  extra={"metadata": catalogue_metadata(r["url"], page.text)}))
+            out.append(_candidate(f"web:{web.domain(r['url'])}", r["url"], stanzas, title=r["title"]))
     log(f"  web: {len(results)} result(s), {len(out)} lyric candidate(s)", flush=True)
     return out, titles
 
@@ -312,9 +280,7 @@ def _follow(page_url, html, record, source, base, artist_check=False, minimum=0.
             continue
         page.encoding = "utf-8"
         for stanzas in _page_candidates(url, page.text, record):
-            out.append(_candidate(f"site:{source}", url, stanzas, title=text[:100],
-                                  extra={"link_score": round(score, 2),
-                                         "metadata": catalogue_metadata(url, page.text)}))
+            out.append(_candidate(f"site:{source}", url, stanzas, title=text[:100], extra={"link_score": round(score, 2)}))
     return out
 
 
@@ -473,9 +439,7 @@ def from_library(record, draft_text, folder, report=None):
                 out.append(_candidate("library", f"lyrics library: {path.parent.name}/{path.name}", stanzas,
                                       title=meta.get("title_am") or meta.get("title_latin", ""),
                                       extra={"identity_match": bool(named and (
-                                          record.get("artist_latin") or record.get("artist_am"))),
-                                             "metadata": {k: meta.get(k, "") for k in
-                                                          ("title_am", "title_latin", "artist_am", "artist_latin")}}))
+                                          record.get("artist_latin") or record.get("artist_am")))}))
     if report is not None:
         report["library"] = len(out)
     return out

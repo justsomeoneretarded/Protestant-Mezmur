@@ -318,52 +318,6 @@ def learn_from_titles(record, titles):
     return record
 
 
-def learn_from_lyrics(record, candidate, protected=None):
-    """Use metadata only from the lyric candidate already accepted against this recording.
-
-    A catalogue heading/track identity is stronger than a nonempty audio tag.
-    Explicit correction headers win, and the catalogue singer must agree with
-    the identified singer before any title is replaced.
-    """
-    metadata = candidate.get("metadata")
-    if not isinstance(metadata, dict) or any(
-            (protected or {}).get(key) for key in ("title_am", "title_latin")):
-        return record
-    source = candidate.get("source", "")
-    if not (source in ("library", "lrclib") or source.startswith(("web:", "site:"))):
-        return record
-    metadata = finalize({k: metadata.get(k, "") for k in
-                         ("title_am", "title_latin", "artist_am", "artist_latin")})
-    singers = [record.get(k, "") for k in ("artist_am", "artist_latin") if record.get(k)]
-    catalogue_singer = " ".join(metadata.get(k, "") for k in ("artist_am", "artist_latin"))
-    if not singers or not catalogue_singer or not same_person_name(catalogue_singer, *singers):
-        return record
-    if not (metadata.get("title_am") or metadata.get("title_latin")):
-        return record
-
-    updated = dict(record)
-    previous = {k: record.get(k, "") for k in ("title_am", "title_latin")}
-    for key in ("title_am", "title_latin"):
-        value = metadata.get(key, "")
-        other = "title_latin" if key == "title_am" else "title_am"
-        if not value and record.get(key) and similar(record[key], metadata.get(other, "")) >= 0.8:
-            value = record[key]
-        # Keep a valid existing spelling when the script-normalized titles agree.
-        if value and record.get(key) and fold(value) == fold(record[key]):
-            value = record[key]
-        updated[key] = value
-    if metadata.get("title_latin_auto"):
-        updated["title_latin_auto"] = True
-    else:
-        updated.pop("title_latin_auto", None)
-    if all(updated.get(k, "") == value for k, value in previous.items()):
-        return record
-    updated["learned"] = dict(record.get("learned", {}))
-    updated["learned"]["title"] = {"from": "accepted_lyrics", "source": source,
-                                  "url": candidate.get("url", ""), "previous": previous}
-    return updated
-
-
 def slug(text):
     text = latin_key(text) or fold(text)
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "unknown"

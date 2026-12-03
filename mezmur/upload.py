@@ -307,57 +307,6 @@ def plan_batch(kits, store, channel, batch_id):
     return [{**kit, "planned_publish_at": uploads[source_key(kit, channel)].get("publish_at")} for kit in ordered]
 
 
-
-def prepare_reupload(kit, store, channel, expected_video_id, request_id):
-    """Reserve one explicitly requested new upload while retaining the old video receipt.
-
-    Retrying the same request and original artifact reuses its reservation. The
-    previous record remains in the queue/history so its existing release time
-    is still respected. Ordinary uploads never call this operation.
-    """
-    if (not isinstance(expected_video_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{11}", expected_video_id)
-            or not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", request_id)):
-        raise UploadError("A reupload requires the previous video ID and a stable request ID")
-    key = source_key(kit, channel)
-    with (kit["folder"] / "video.mp4").open("rb") as fh:
-        digest = hashlib.file_digest(fh, "sha256").hexdigest()
-    snapshot = store.load()
-    state = copy.deepcopy(snapshot["state"])
-    uploads = state.setdefault("youtube_uploads", {})
-    if not isinstance(uploads, dict):
-        raise UploadError("Saved YouTube upload state is corrupt")
-    previous = uploads.get(key)
-    if not isinstance(previous, dict):
-        raise UploadError("The previous completed upload must exist before requesting a reupload")
-    if previous.get("reupload_request_id") == request_id:
-        if (previous.get("previous_video_id") != expected_video_id
-                or previous.get("reupload_video_sha256") != digest
-                or previous.get("reupload_subtitle_sha256") != kit["subtitle_sha256"]):
-            raise UploadError("This reupload request uses different input; retry its original artifact")
-        return previous
-    if (previous.get("status") != "complete" or previous.get("video_id") != expected_video_id
-            or previous.get("youtube_channel_id") != channel
-            or previous.get("telegram_channel_id") != kit["telegram_channel_id"]
-            or previous.get("message_id") != kit["message_id"]):
-        raise UploadError("The expected completed video does not match this song; no new upload was reserved")
-    archive_key = f"{key}:previous:{expected_video_id}"
-    if archive_key in uploads:
-        raise UploadError("That previous video is already archived; inspect the current reupload before retrying")
-    uploads[archive_key] = copy.deepcopy(previous)
-    target = next_publish_slot(uploads, channel, utc_now())
-    record = {"status": "queued", "message_id": kit["message_id"],
-              "telegram_channel_id": kit["telegram_channel_id"], "youtube_channel_id": channel,
-              "requested_visibility": "public", "held_for_review": False,
-              "batch_id": os.environ.get("SOURCE_RUN_ID", request_id),
-              "queued_at": utc_now().isoformat(), "publish_at": target.isoformat().replace("+00:00", "Z"),
-              "reupload_request_id": request_id, "previous_video_id": expected_video_id,
-              "reupload_video_sha256": digest, "reupload_subtitle_sha256": kit["subtitle_sha256"],
-              "source_marker": source_marker(f"{key}:reupload:{request_id}")}
-    uploads[key] = record
-    store.save(snapshot, state)
-    return record
-
-
 def save_record(store, key, record, previous, snapshot=None):
     """Checkpoint one record without losing cursor/library data or another writer's reservations."""
     snapshot = store.load() if snapshot is None else snapshot
@@ -443,10 +392,6 @@ def upload_song(kit, service, store, channel, visibility="public", recover_video
     record = copy.deepcopy(previous) if key in uploads else None
     if record is not None and record.get("status") not in ("queued", "uploading", "uploaded", "complete"):
         raise UploadError("Unknown upload status; inspect the state branch before retrying")
-    if record and record.get("reupload_request_id"):
-        marker = source_marker(f"{key}:reupload:{record['reupload_request_id']}")
-        if record.get("source_marker") != marker:
-            raise UploadError("The saved reupload marker is invalid; inspect state before retrying")
     playlist = find_playlist(service, channel) if playlist is None else playlist
     if playlist.get("channel_id") != channel or not playlist.get("id"):
         raise UploadError("The destination playlist must belong to the connected YouTube channel")
@@ -471,10 +416,6 @@ def upload_song(kit, service, store, channel, visibility="public", recover_video
         return record
     with (folder / "video.mp4").open("rb") as fh:
         digest = hashlib.file_digest(fh, "sha256").hexdigest()
-    if record and record.get("reupload_request_id") and (
-            record.get("reupload_video_sha256") != digest
-            or record.get("reupload_subtitle_sha256") != kit["subtitle_sha256"]):
-        raise UploadError("This reupload reservation requires its original corrected video and subtitle bytes")
     if record and record.get("status") != "queued" and record.get("video_sha256") != digest:
         raise UploadError("An unfinished upload uses different video bytes; retry Publish Generated Videos with the original run's artifact")
     if record and record.get("caption_sha256") and record["caption_sha256"] != kit["subtitle_sha256"]:

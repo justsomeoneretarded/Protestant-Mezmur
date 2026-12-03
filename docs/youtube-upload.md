@@ -309,17 +309,6 @@ and links, including **unlisted** links. Use private videos for access control.
 OAuth tokens and resumable session URLs are never stored there. Raw SDK errors
 are not printed because they can contain sensitive URLs.
 
-## Explicit Corrected Reuploads
-
-Ordinary retries reuse the saved video. An explicitly requested corrected reupload
-uses `prepare_reupload` with the known previous video ID, a stable request ID and
-the validated new artifact. The previous receipt remains archived in
-`youtube_uploads`, including any future release reservation; the original YouTube
-video is left in place. The new reservation uses a distinct source marker and is
-bound to its video and subtitle hashes. Repeating the same request resumes that
-reservation rather than creating another copy. Uncertain uploads still require
-the existing recovery checks.
-
 ## Local Validation
 
 ```bash

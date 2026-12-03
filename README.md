@@ -51,10 +51,6 @@ clear of the larger lyric line and next-line preview. Audio is not processed.
    two-decimal decision precision. Raw scores remain in diagnostics. Gain is not a word-accuracy
    percentage; these more permissive thresholds need timing review.
    [Acceptance and timing diagnostics](docs/lyrics-matching.md).
-   After acceptance, the selected lyric catalogue's title can replace incorrect audio-file
-   metadata when its singer agrees with the identified artist. Both title scripts reach the
-   video, thumbnails, upload kit and learned library. Explicit correction-header titles take
-   priority, and the previous name is recorded in `metadata.json`.
 4. **Align word by word.** The aligner follows the song through the lyric lines: choruses can
    repeat, lines can be skipped or start halfway, instrumentals and ad-libs are allowed, but
    singing that the lyrics do not explain costs extra, so lines stay on screen for exactly as
