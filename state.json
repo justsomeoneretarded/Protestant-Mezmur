@@ -3452,6 +3452,17 @@
       "caption_id": "AUieDaadtbniBU0l6xivlyf91CrtGmajLqIWG0kQVq3AqrEJXHye6JbZhBD8VvxTgNf_ky6VVibW3Ohm_YvuaSpj2w",
       "privacy": "private",
       "completed_at": "2026-12-06T00:42:22+00:00"
+    },
+    "UCNSSLKyhXrG50l694M48zTQ:4335601101:166": {
+      "status": "queued",
+      "message_id": 166,
+      "telegram_channel_id": "4335601101",
+      "youtube_channel_id": "UCNSSLKyhXrG50l694M48zTQ",
+      "requested_visibility": "public",
+      "held_for_review": false,
+      "batch_id": "47602449111",
+      "queued_at": "2026-12-06T03:37:01+00:00",
+      "publish_at": "2026-12-07T19:00:00Z"
     }
   },
   "telegram_peers": {
