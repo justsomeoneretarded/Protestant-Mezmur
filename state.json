@@ -2,8 +2,8 @@
   "version": 1,
   "channels": {
     "4335601101": {
-      "last_message_id": 170,
-      "run_id": "47665951130"
+      "last_message_id": 171,
+      "run_id": "47684282864"
     }
   },
   "used_backgrounds": [
@@ -3672,6 +3672,14 @@
     "bestprotestant_songs": [
       3142958403,
       2718597159829040205
+    ],
+    "amharicprotestantmezmurss": [
+      4335601101,
+      -3109787690566027744
+    ],
+    "mezmuroch1": [
+      1157998169,
+      -8979582223678253950
     ]
   }
 }
