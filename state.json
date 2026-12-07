@@ -3728,7 +3728,7 @@
       "caption_sha256": "5f225442efe9fa11b8c389f94a270284dd4cc719d5d785772157889a6f09da70",
       "caption_language": "am",
       "caption_name": "Amharic lyrics (Rehoboth Mezmur)",
-      "caption_status": "pending",
+      "caption_status": "serving",
       "initial_privacy": "unlisted",
       "video_id": "nobFJdVZszw",
       "url": "https://youtu.be/nobFJdVZszw",
@@ -3744,7 +3744,8 @@
           "most_recent_upload"
         ],
         "studio_url": "https://studio.youtube.com/video/nobFJdVZszw/editor"
-      }
+      },
+      "caption_id": "AUieDaZZBo7NVYJXrJ9EmSoT2Nsk6QNV4OFdhlyfrUEVsxR-N1wiIltQLMxx5JxYrwYQvumWtELifvlBxOZywszJrA"
     }
   },
   "telegram_peers": {
