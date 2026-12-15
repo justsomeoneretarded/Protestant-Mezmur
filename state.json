@@ -3918,6 +3918,17 @@
       "caption_id": "AUieDabL4orf8bcEa_jD61s_HadGr65z6qCg9b2JfIRnsEeSE3We-nkIp4ErP_Jc9_IompFyiP6HUo_tYZIQ3GLgWQ",
       "privacy": "private",
       "completed_at": "2026-12-14T00:39:04+00:00"
+    },
+    "UCNSSLKyhXrG50l694M48zTQ:4335601101:181": {
+      "status": "queued",
+      "message_id": 181,
+      "telegram_channel_id": "4335601101",
+      "youtube_channel_id": "UCNSSLKyhXrG50l694M48zTQ",
+      "requested_visibility": "public",
+      "held_for_review": false,
+      "batch_id": "49649537535",
+      "queued_at": "2026-12-15T21:48:44+00:00",
+      "publish_at": "2026-12-16T03:00:00Z"
     }
   },
   "telegram_peers": {
