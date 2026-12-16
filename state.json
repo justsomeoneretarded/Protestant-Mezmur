@@ -4018,7 +4018,7 @@
       "run_id": "49708676633",
       "created_at": "2026-12-16T03:46:50+00:00",
       "review_warnings": false,
-      "thumbnail_done": false,
+      "thumbnail_done": true,
       "metadata_adjusted": [],
       "caption_file": "subtitle.srt",
       "caption_sha256": "8439a6121a49f466c8d90879008c5366647ea76a77da409bcdcbae541fe8577d",
@@ -4027,7 +4027,8 @@
       "caption_status": "pending",
       "initial_privacy": "unlisted",
       "video_id": "FQXA-eltN1g",
-      "url": "https://youtu.be/FQXA-eltN1g"
+      "url": "https://youtu.be/FQXA-eltN1g",
+      "thumbnail_file": "thumbnail-d.jpg"
     }
   },
   "telegram_peers": {
