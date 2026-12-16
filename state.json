@@ -3962,7 +3962,7 @@
       "completed_at": "2026-12-15T21:49:22+00:00"
     },
     "UCNSSLKyhXrG50l694M48zTQ:4335601101:182": {
-      "status": "uploaded",
+      "status": "complete",
       "message_id": 182,
       "telegram_channel_id": "4335601101",
       "youtube_channel_id": "UCNSSLKyhXrG50l694M48zTQ",
@@ -3999,7 +3999,9 @@
         ],
         "studio_url": "https://studio.youtube.com/video/d8_95l8Z7ro/editor"
       },
-      "caption_id": "AUieDab28gKaXNArfMuI88wTYx2rvpQUiHKJjyOnjx37pYREBTEGzHsANqEax24sAIbjo4q33Vd07NqWHVVi6_V07g"
+      "caption_id": "AUieDab28gKaXNArfMuI88wTYx2rvpQUiHKJjyOnjx37pYREBTEGzHsANqEax24sAIbjo4q33Vd07NqWHVVi6_V07g",
+      "privacy": "private",
+      "completed_at": "2026-12-16T00:36:54+00:00"
     }
   },
   "telegram_peers": {
