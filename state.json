@@ -4285,7 +4285,7 @@
       "run_id": "50522475591",
       "created_at": "2026-12-19T18:57:46+00:00",
       "review_warnings": true,
-      "thumbnail_done": false,
+      "thumbnail_done": true,
       "metadata_adjusted": [],
       "caption_file": "subtitle.srt",
       "caption_sha256": "0d39bb4c81f8a9951f8eace5f48f0f4a04b0993f74734b261be58e3d693f09f8",
@@ -4294,7 +4294,8 @@
       "caption_status": "pending",
       "initial_privacy": "unlisted",
       "video_id": "Uf7pNDohAlM",
-      "url": "https://youtu.be/Uf7pNDohAlM"
+      "url": "https://youtu.be/Uf7pNDohAlM",
+      "thumbnail_file": "thumbnail-d.jpg"
     }
   },
   "telegram_peers": {
