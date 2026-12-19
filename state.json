@@ -4269,6 +4269,17 @@
       "batch_id": "49939811874",
       "queued_at": "2026-12-17T00:43:25+00:00",
       "publish_at": "2026-12-18T19:00:00Z"
+    },
+    "UCNSSLKyhXrG50l694M48zTQ:4335601101:191": {
+      "status": "queued",
+      "message_id": 191,
+      "telegram_channel_id": "4335601101",
+      "youtube_channel_id": "UCNSSLKyhXrG50l694M48zTQ",
+      "requested_visibility": "public",
+      "held_for_review": false,
+      "batch_id": "50522475591",
+      "queued_at": "2026-12-19T18:57:43+00:00",
+      "publish_at": "2026-12-20T03:00:00Z"
     }
   },
   "telegram_peers": {
